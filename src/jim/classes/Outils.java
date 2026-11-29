@@ -11,6 +11,8 @@ import java.util.Date;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.DecimalFormat; 
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 
 /**
  * <b>Cette classe offre différents services courants sous forme de méthodes à portée classe.</b>
@@ -52,13 +54,13 @@ public class Outils {
 	}
 	
 	/**
-	 * convertit un nombre en chaine formatée
+	 * convertit un nombre en chaine formatée, toujours au format français (virgule décimale) quelle que soit la locale du système
 	 * @param unNombre : le nombre à formater
 	 * @param unFormat : le format de conversion (exemples : "00", "0.00", "###,###,##0.00", ...)
 	 * @return une chaine numérique formatée
 	 */
 	public static String formaterNombre(double unNombre, String unFormat) {
-	    DecimalFormat df = new DecimalFormat(unFormat);	
+	    DecimalFormat df = new DecimalFormat(unFormat, DecimalFormatSymbols.getInstance(Locale.FRANCE));
 		return df.format(unNombre);
 	}	
 	
