@@ -2,7 +2,7 @@
 // Fichier : UtilisateurTest.java
 // Tests unitaires JUnit de la classe Utilisateur
 
-package testsunitaires;
+package tracelink.testsunitaires;
 
 import static org.junit.Assert.*;
 
@@ -12,8 +12,8 @@ import java.util.Date;
 import org.junit.Before;
 import org.junit.Test;
 
-import classes.Outils;
-import classes.Utilisateur;
+import tracelink.classes.Outils;
+import tracelink.classes.Utilisateur;
 
 public class UtilisateurTest {
 	

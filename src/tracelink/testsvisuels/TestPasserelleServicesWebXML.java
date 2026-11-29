@@ -2,7 +2,7 @@
 // Fichier : TestPasserelleServicesWebXML.java
 // Test visuel des services web (affichage console)
 
-package testsvisuels;
+package tracelink.testsvisuels;
 
 
 import static org.junit.Assert.assertEquals;
@@ -11,14 +11,14 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 
-import classes.Outils;
-import classes.PasserelleServicesWebXML;
-import classes.PasserelleServicesWebXMLYvan;
-import classes.PasserelleServicesWebXMLCorentin;
-import classes.PasserelleServicesWebXMLGuillaume;
-import classes.PointDeTrace;
-import classes.Trace;
-import classes.Utilisateur;
+import tracelink.classes.Outils;
+import tracelink.classes.PasserelleServicesWebXML;
+import tracelink.classes.PasserelleServicesWebXMLYvan;
+import tracelink.classes.PasserelleServicesWebXMLCorentin;
+import tracelink.classes.PasserelleServicesWebXMLGuillaume;
+import tracelink.classes.PointDeTrace;
+import tracelink.classes.Trace;
+import tracelink.classes.Utilisateur;
 
 public class TestPasserelleServicesWebXML {
 

@@ -1,7 +1,7 @@
 // Projet tracelink - passerelle Java vers l'API TraceGPS
 // Fichier : PointDeTrace.java
 
-package classes;
+package tracelink.classes;
 
 import java.util.Date;
 

@@ -2,7 +2,7 @@
 // Fichier : PointDeTraceTest.java
 // Tests unitaires JUnit de la classe PointDeTrace
 
-package testsunitaires;
+package tracelink.testsunitaires;
 
 import static org.junit.Assert.*;
 
@@ -12,8 +12,8 @@ import java.util.Date;
 import org.junit.Before;
 import org.junit.Test;
 
-import classes.Outils;
-import classes.PointDeTrace;
+import tracelink.classes.Outils;
+import tracelink.classes.PointDeTrace;
 
 public class PointDeTraceTest {
 

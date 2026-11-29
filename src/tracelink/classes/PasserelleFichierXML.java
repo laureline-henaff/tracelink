@@ -4,7 +4,7 @@
 // Elle précise la signature de la méthode pour "parser" un fichier GPS afin de mettre à jour un objet Trace fourni en paramètre.
 // Dernière mise à jour : 26/3/2018 par Jim
 
-package classes;
+package tracelink.classes;
 
 public abstract class PasserelleFichierXML extends PasserelleXML {
 	

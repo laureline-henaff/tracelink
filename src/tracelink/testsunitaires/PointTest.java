@@ -2,14 +2,14 @@
 // Fichier : PointTest.java
 // Tests unitaires JUnit de la classe Point
 
-package testsunitaires;
+package tracelink.testsunitaires;
 
 import static org.junit.Assert.*;
 
 import org.junit.Before;
 import org.junit.Test;
 
-import classes.Point;
+import tracelink.classes.Point;
 
 public class PointTest {
 

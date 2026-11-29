@@ -2,7 +2,7 @@
 // Fichier : PasserelleServiceWebXMLTestGuillaume.java
 // Tests unitaires JUnit des services web (fichier de test de Guillaume)
 
-package testsunitaires; 
+package tracelink.testsunitaires; 
 
 import static org.junit.Assert.*;
 
@@ -12,13 +12,13 @@ import java.util.Date;
 
 import org.junit.Test;
 
-import classes.Outils;
-import classes.PasserelleServicesWebXMLGuillaume;
-import classes.PasserelleServicesWebXML;
-import classes.Point;
-import classes.PointDeTrace;
-import classes.Trace;
-import classes.Utilisateur;
+import tracelink.classes.Outils;
+import tracelink.classes.PasserelleServicesWebXMLGuillaume;
+import tracelink.classes.PasserelleServicesWebXML;
+import tracelink.classes.Point;
+import tracelink.classes.PointDeTrace;
+import tracelink.classes.Trace;
+import tracelink.classes.Utilisateur;
 
 public class PasserelleServiceWebXMLTestGuillaume {
 	
