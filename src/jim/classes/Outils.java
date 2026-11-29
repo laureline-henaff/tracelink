@@ -1,8 +1,7 @@
-/**
- * Ce package contient 2 classes : Adresse et Individu.
- * @version 2.3
- * @author JM CARTRON
- */
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : Outils.java
+// Cette classe fournit des méthodes utilitaires (nombres, dates, chaînes, hash SHA-1)
+
 package jim.classes;
 
 import java.text.ParseException;
@@ -18,10 +17,10 @@ import java.text.DecimalFormat;
  * <p>
  * Ces services sont de différents types :
  * <ul>
- * <li>des outils de saisie et d'affichage sous forme de boites de dialogue</li>
- * <li>des outils concernant le traitement des nombres</li>
- * <li>des outils concernant le traitement des dates</li>
- * <li>des outils concernant le traitement des chaines</li>
+ * <li>des outils concernant le traitement des nombres (test numérique, formatage)</li>
+ * <li>des outils concernant le traitement des dates (test, conversion, formatage FR et US, calculs)</li>
+ * <li>des outils concernant le traitement des chaines (complétion, correction des numéros de téléphone)</li>
+ * <li>des outils de hachage (SHA-1 et conversion en hexadécimal)</li>
  * </ul>
  * @version 2.3
  * @author JM CARTRON
