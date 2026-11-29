@@ -1,3 +1,7 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : TestPasserelleServicesWebXML.java
+// Test visuel des services web (affichage console)
+
 package jim.testsvisuels;
 
 

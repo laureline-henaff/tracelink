@@ -1,3 +1,7 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : TraceTest.java
+// Tests unitaires JUnit de la classe Trace
+
 package jim.testsunitaires;
 
 import static org.junit.Assert.*;

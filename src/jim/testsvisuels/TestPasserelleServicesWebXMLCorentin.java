@@ -1,3 +1,7 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : TestPasserelleServicesWebXMLCorentin.java
+// Test visuel des services web (fichier de test de Corentin)
+
 package jim.testsvisuels;
 
 

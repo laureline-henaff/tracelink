@@ -1,3 +1,6 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : Point.java
+
 package jim.classes;
 
 // Cette classe représente un point géographique avec une latitude, une longitude et une altitude

@@ -1,3 +1,7 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : PasserelleServiceWebXMLTest.java
+// Tests unitaires JUnit des services web (classe PasserelleServicesWebXML)
+
 package jim.testsunitaires; 
 
 import static org.junit.Assert.*;

@@ -1,3 +1,7 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : TestPasserelleFichierXML.java
+// Test visuel des passerelles vers les fichiers GPX, TCX et PWX (affichage console)
+
 package jim.testsvisuels;
 
 import jim.classes.PasserelleFichierXML;

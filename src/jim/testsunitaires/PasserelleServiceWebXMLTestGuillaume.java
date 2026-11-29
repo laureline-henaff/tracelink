@@ -1,3 +1,7 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : PasserelleServiceWebXMLTestGuillaume.java
+// Tests unitaires JUnit des services web (fichier de test de Guillaume)
+
 package jim.testsunitaires; 
 
 import static org.junit.Assert.*;

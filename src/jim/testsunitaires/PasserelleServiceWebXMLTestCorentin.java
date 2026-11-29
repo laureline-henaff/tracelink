@@ -1,3 +1,7 @@
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : PasserelleServiceWebXMLTestCorentin.java
+// Tests unitaires JUnit des services web (fichier de test de Corentin)
+
 package jim.testsunitaires;
 
 import static org.junit.Assert.*;
