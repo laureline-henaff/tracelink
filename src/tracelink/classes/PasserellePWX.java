@@ -1,9 +1,9 @@
-// Projet TraceGPS - API Java
+// Projet tracelink - passerelle Java vers l'API TraceGPS
 // Fichier : PasserellePWX.java
 // Cette classe fournit les outils permettant de "parser" un fichier PWX pour mettre à jour un objet Trace.<br>
 // Dernière mise à jour : 26/3/2018 par Jim
 
-package jim.classes;
+package tracelink.classes;
 
 import java.io.InputStream;
 import java.util.Date;

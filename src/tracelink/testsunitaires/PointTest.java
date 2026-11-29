@@ -1,11 +1,15 @@
-package jim.testsunitaires;
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : PointTest.java
+// Tests unitaires JUnit de la classe Point
+
+package tracelink.testsunitaires;
 
 import static org.junit.Assert.*;
 
 import org.junit.Before;
 import org.junit.Test;
 
-import jim.classes.Point;
+import tracelink.classes.Point;
 
 public class PointTest {
 

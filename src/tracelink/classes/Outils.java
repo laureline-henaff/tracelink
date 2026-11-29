@@ -1,9 +1,8 @@
-/**
- * Ce package contient 2 classes : Adresse et Individu.
- * @version 2.3
- * @author JM CARTRON
- */
-package jim.classes;
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : Outils.java
+// Cette classe fournit des méthodes utilitaires (nombres, dates, chaînes, hash SHA-1)
+
+package tracelink.classes;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -12,16 +11,18 @@ import java.util.Date;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.DecimalFormat; 
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 
 /**
  * <b>Cette classe offre différents services courants sous forme de méthodes à portée classe.</b>
  * <p>
  * Ces services sont de différents types :
  * <ul>
- * <li>des outils de saisie et d'affichage sous forme de boites de dialogue</li>
- * <li>des outils concernant le traitement des nombres</li>
- * <li>des outils concernant le traitement des dates</li>
- * <li>des outils concernant le traitement des chaines</li>
+ * <li>des outils concernant le traitement des nombres (test numérique, formatage)</li>
+ * <li>des outils concernant le traitement des dates (test, conversion, formatage FR et US, calculs)</li>
+ * <li>des outils concernant le traitement des chaines (complétion, correction des numéros de téléphone)</li>
+ * <li>des outils de hachage (SHA-1 et conversion en hexadécimal)</li>
  * </ul>
  * @version 2.3
  * @author JM CARTRON
@@ -53,13 +54,13 @@ public class Outils {
 	}
 	
 	/**
-	 * convertit un nombre en chaine formatée
+	 * convertit un nombre en chaine formatée, toujours au format français (virgule décimale) quelle que soit la locale du système
 	 * @param unNombre : le nombre à formater
 	 * @param unFormat : le format de conversion (exemples : "00", "0.00", "###,###,##0.00", ...)
 	 * @return une chaine numérique formatée
 	 */
 	public static String formaterNombre(double unNombre, String unFormat) {
-	    DecimalFormat df = new DecimalFormat(unFormat);	
+	    DecimalFormat df = new DecimalFormat(unFormat, DecimalFormatSymbols.getInstance(Locale.FRANCE));
 		return df.format(unNombre);
 	}	
 	

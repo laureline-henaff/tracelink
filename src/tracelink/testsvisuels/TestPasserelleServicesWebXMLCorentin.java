@@ -1,4 +1,8 @@
-package jim.testsvisuels;
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : TestPasserelleServicesWebXMLCorentin.java
+// Test visuel des services web (fichier de test de Corentin)
+
+package tracelink.testsvisuels;
 
 
 import static org.junit.Assert.assertEquals;
@@ -7,12 +11,12 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 
-import jim.classes.Outils;
-import jim.classes.PasserelleServicesWebXML;
-import jim.classes.PasserelleServicesWebXMLCorentin;
-import jim.classes.PointDeTrace;
-import jim.classes.Trace;
-import jim.classes.Utilisateur;
+import tracelink.classes.Outils;
+import tracelink.classes.PasserelleServicesWebXML;
+import tracelink.classes.PasserelleServicesWebXMLCorentin;
+import tracelink.classes.PointDeTrace;
+import tracelink.classes.Trace;
+import tracelink.classes.Utilisateur;
 
 public class TestPasserelleServicesWebXMLCorentin {
 

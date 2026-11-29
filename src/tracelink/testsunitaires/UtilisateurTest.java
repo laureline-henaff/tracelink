@@ -1,4 +1,8 @@
-package jim.testsunitaires;
+// Projet tracelink - passerelle Java vers l'API TraceGPS
+// Fichier : UtilisateurTest.java
+// Tests unitaires JUnit de la classe Utilisateur
+
+package tracelink.testsunitaires;
 
 import static org.junit.Assert.*;
 
@@ -8,8 +12,8 @@ import java.util.Date;
 import org.junit.Before;
 import org.junit.Test;
 
-import jim.classes.Outils;
-import jim.classes.Utilisateur;
+import tracelink.classes.Outils;
+import tracelink.classes.Utilisateur;
 
 public class UtilisateurTest {
 	
