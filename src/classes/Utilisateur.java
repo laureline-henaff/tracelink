@@ -1,7 +1,7 @@
 // Projet tracelink - passerelle Java vers l'API TraceGPS
 // Fichier : Utilisateur.java
 
-package jim.classes;
+package classes;
 
 import java.util.Date;
 

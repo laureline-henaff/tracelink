@@ -13,7 +13,7 @@ Le nom vient des deux idées au cœur du projet :
 
 ## Fonctionnalités
 
-### Modèle métier (`jim.classes`)
+### Modèle métier (`classes`)
 
 | Classe | Rôle |
 |---|---|
@@ -48,7 +48,7 @@ Elles lisent un fichier de trace pour remplir un objet `Trace` :
 ## Structure du projet
 
 ```
-src/jim/
+src/
 ├── classes/          # Modèle métier, outils et passerelles
 ├── testsunitaires/   # Tests JUnit 4 (Point, PointDeTrace, Trace, Utilisateur, services web)
 └── testsvisuels/     # Programmes main() pour vérifier les résultats à l'écran
@@ -94,8 +94,8 @@ if (msg.equals("")) {
 
 ## Tests
 
-- **Tests unitaires** (`src/jim/testsunitaires`) : à lancer avec **JUnit 4**.
-- **Tests visuels** (`src/jim/testsvisuels`) : classes avec un `main()`, à exécuter directement.
+- **Tests unitaires** (`src/testsunitaires`) : à lancer avec **JUnit 4**.
+- **Tests visuels** (`src/testsvisuels`) : classes avec un `main()`, à exécuter directement.
   Les fichiers de données (`.gpx`, `.tcx`, `.pwx`) doivent se trouver dans le dossier d'exécution.
   Les tests des services web demandent une API TraceGPS joignable à l'adresse configurée.
 

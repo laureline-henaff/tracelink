@@ -3,7 +3,7 @@
 // Cette classe fournit les outils permettant de "parser" un fichier GPX pour mettre à jour un objet Trace.<br>
 // Dernière mise à jour : 26/3/2018 par Jim
 
-package jim.classes;
+package classes;
 
 import java.io.InputStream;
 import java.util.Date;

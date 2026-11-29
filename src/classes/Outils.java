@@ -2,7 +2,7 @@
 // Fichier : Outils.java
 // Cette classe fournit des méthodes utilitaires (nombres, dates, chaînes, hash SHA-1)
 
-package jim.classes;
+package classes;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;

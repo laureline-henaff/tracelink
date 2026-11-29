@@ -2,7 +2,7 @@
 // Fichier : UtilisateurTest.java
 // Tests unitaires JUnit de la classe Utilisateur
 
-package jim.testsunitaires;
+package testsunitaires;
 
 import static org.junit.Assert.*;
 
@@ -12,8 +12,8 @@ import java.util.Date;
 import org.junit.Before;
 import org.junit.Test;
 
-import jim.classes.Outils;
-import jim.classes.Utilisateur;
+import classes.Outils;
+import classes.Utilisateur;
 
 public class UtilisateurTest {
 	

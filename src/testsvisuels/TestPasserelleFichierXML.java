@@ -2,13 +2,13 @@
 // Fichier : TestPasserelleFichierXML.java
 // Test visuel des passerelles vers les fichiers GPX, TCX et PWX (affichage console)
 
-package jim.testsvisuels;
+package testsvisuels;
 
-import jim.classes.PasserelleFichierXML;
-import jim.classes.PasserelleGPX;
-import jim.classes.PasserellePWX;
-import jim.classes.PasserelleTCX;
-import jim.classes.Trace;
+import classes.PasserelleFichierXML;
+import classes.PasserelleGPX;
+import classes.PasserellePWX;
+import classes.PasserelleTCX;
+import classes.Trace;
 
 public class TestPasserelleFichierXML {
 

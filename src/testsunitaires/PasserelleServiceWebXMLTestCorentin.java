@@ -2,7 +2,7 @@
 // Fichier : PasserelleServiceWebXMLTestCorentin.java
 // Tests unitaires JUnit des services web (fichier de test de Corentin)
 
-package jim.testsunitaires;
+package testsunitaires;
 
 import static org.junit.Assert.*;
 
@@ -12,13 +12,13 @@ import java.util.Date;
 
 import org.junit.Test;
 
-import jim.classes.Outils;
-import jim.classes.PasserelleServicesWebXML;
-import jim.classes.PasserelleServicesWebXMLCorentin;
-import jim.classes.Point;
-import jim.classes.PointDeTrace;
-import jim.classes.Trace;
-import jim.classes.Utilisateur;
+import classes.Outils;
+import classes.PasserelleServicesWebXML;
+import classes.PasserelleServicesWebXMLCorentin;
+import classes.Point;
+import classes.PointDeTrace;
+import classes.Trace;
+import classes.Utilisateur;
 
 public class PasserelleServiceWebXMLTestCorentin {
 	

@@ -2,7 +2,7 @@
 // Fichier : TestPasserelleServicesWebXMLCorentin.java
 // Test visuel des services web (fichier de test de Corentin)
 
-package jim.testsvisuels;
+package testsvisuels;
 
 
 import static org.junit.Assert.assertEquals;
@@ -11,12 +11,12 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 
-import jim.classes.Outils;
-import jim.classes.PasserelleServicesWebXML;
-import jim.classes.PasserelleServicesWebXMLCorentin;
-import jim.classes.PointDeTrace;
-import jim.classes.Trace;
-import jim.classes.Utilisateur;
+import classes.Outils;
+import classes.PasserelleServicesWebXML;
+import classes.PasserelleServicesWebXMLCorentin;
+import classes.PointDeTrace;
+import classes.Trace;
+import classes.Utilisateur;
 
 public class TestPasserelleServicesWebXMLCorentin {
 

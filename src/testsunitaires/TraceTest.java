@@ -2,7 +2,7 @@
 // Fichier : TraceTest.java
 // Tests unitaires JUnit de la classe Trace
 
-package jim.testsunitaires;
+package testsunitaires;
 
 import static org.junit.Assert.*;
 
@@ -12,9 +12,9 @@ import java.util.Date;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import jim.classes.Outils;
-import jim.classes.PointDeTrace;
-import jim.classes.Trace;
+import classes.Outils;
+import classes.PointDeTrace;
+import classes.Trace;
 
 public class TraceTest {
 
