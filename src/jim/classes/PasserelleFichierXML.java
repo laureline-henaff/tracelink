@@ -1,4 +1,4 @@
-// Projet TraceGPS - API Java
+// Projet tracelink - passerelle Java vers l'API TraceGPS
 // Fichier : PasserelleFichier.java
 // Cette classe abstraite hérite de la classe Passerelle
 // Elle précise la signature de la méthode pour "parser" un fichier GPS afin de mettre à jour un objet Trace fourni en paramètre.
