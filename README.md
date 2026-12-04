@@ -95,6 +95,9 @@ if (msg.equals("")) {
 ## Tests
 
 - **Tests unitaires** (`src/tracelink/testsunitaires`) : à lancer avec **JUnit 4**.
+  Ils n'ont pas besoin de l'API TraceGPS : les tests des services web démarrent une fausse API locale
+  (`FausseApiTraceGPS`) qui renvoie des réponses XML préparées dans chaque test, et vérifient au passage
+  les paramètres envoyés par la passerelle.
 - **Tests visuels** (`src/tracelink/testsvisuels`) : classes avec un `main()`, à exécuter directement.
   Les fichiers de données (`.gpx`, `.tcx`, `.pwx`) doivent se trouver dans le dossier d'exécution.
   Les tests des services web demandent une API TraceGPS joignable à l'adresse configurée.

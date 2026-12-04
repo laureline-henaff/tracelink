@@ -27,6 +27,11 @@ public class PasserelleServicesWebXMLCorentin extends PasserelleXML {
 	// Adresse du localhost en cas d'exécution sur le poste de développement (projet de tests des classes)
 	private static String _adresseHebergeur = "http://127.0.0.1/ws-php-couasnon/tracegps/api/";
 
+	// Accesseurs de l'adresse de l'API : permettent par exemple aux tests unitaires
+	// de faire pointer la passerelle vers une fausse API locale
+	public static String getAdresseHebergeur() {return _adresseHebergeur;}
+	public static void setAdresseHebergeur(String uneAdresse) {_adresseHebergeur = uneAdresse;}
+
 	// Noms des services web déjà traités par la passerelle
 	private static String _urlArreterEnregistrementParcours = "ArreterEnregistrementParcours";
 	private static String _urlChangerDeMdp = "ChangerDeMdp";
