@@ -20,6 +20,7 @@ import tracelink.classes.Outils;
 import tracelink.classes.PasserelleServicesWebXML;
 import tracelink.classes.PasserelleServicesWebXMLGuillaume;
 import tracelink.classes.PointDeTrace;
+import tracelink.classes.Trace;
 
 public class PasserelleServiceWebXMLTestGuillaume {
 	
@@ -171,12 +172,45 @@ public class PasserelleServiceWebXMLTestGuillaume {
 
 	@Test
 	public void testDemanderUneAutorisation() {
-		fail("Not yet implemented");	
+		api.quand("DemanderUneAutorisation", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "pseudoDestinataire=toto", "texteMessage=", "nomPrenom=")
+			.repond("Erreur : données incomplètes.");
+		api.quand("DemanderUneAutorisation", "pseudo=luna", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "pseudoDestinataire=toto", "texteMessage=coucou", "nomPrenom=charles-edouard")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("DemanderUneAutorisation", "pseudo=luna", "mdp=" + Outils.sha1("mdputilisateur"), "pseudoDestinataire=totoo", "texteMessage=coucou", "nomPrenom=charles-edouard")
+			.repond("Erreur : pseudo utilisateur inexistant.");
+		api.quand("DemanderUneAutorisation", "pseudo=luna", "mdp=" + Outils.sha1("mdputilisateur"), "pseudoDestinataire=galileo", "texteMessage=coucou", "nomPrenom=charles-edouard")
+			.repond("galileo va recevoir un courriel avec votre demande.");
+		
+		String msg = PasserelleServicesWebXML.demanderUneAutorisation("europa", Outils.sha1("mdputilisateurrrrrr"), "toto", "", "");
+		assertEquals("Erreur : données incomplètes.", msg);
+
+		msg = PasserelleServicesWebXML.demanderUneAutorisation("luna", Outils.sha1("mdputilisateurrrrrr"), "toto", "coucou", "charles-edouard");
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		
+		msg = PasserelleServicesWebXML.demanderUneAutorisation("luna", Outils.sha1("mdputilisateur"), "totoo", "coucou", "charles-edouard");
+		assertEquals("Erreur : pseudo utilisateur inexistant.", msg);
+		
+		msg = PasserelleServicesWebXML.demanderUneAutorisation("luna", Outils.sha1("mdputilisateur"), "galileo", "coucou", "charles-edouard");
+		assertEquals("galileo va recevoir un courriel avec votre demande.", msg);
 	}	
 	
 	@Test
 	public void testRetirerUneAutorisation() {
-		fail("Not yet implemented");
+		api.quand("RetirerUneAutorisation", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "pseudoARetirer=galileo", "texteMessage=salut")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("RetirerUneAutorisation", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "pseudoARetirer=totoo", "texteMessage=salut")
+			.repond("Erreur : pseudo utilisateur inexistant.");
+		api.quand("RetirerUneAutorisation", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "pseudoARetirer=galileo", "texteMessage=salut")
+			.repond("Autorisation supprimée ; galileo va recevoir un courriel de notification.");
+		
+		String msg = PasserelleServicesWebXML.retirerUneAutorisation("europa", Outils.sha1("mdputilisateurrrrrr"), "galileo", "salut");
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		
+		msg = PasserelleServicesWebXML.retirerUneAutorisation("europa", Outils.sha1("mdputilisateur"), "totoo", "salut");
+		assertEquals("Erreur : pseudo utilisateur inexistant.", msg);
+		
+		msg = PasserelleServicesWebXML.retirerUneAutorisation("europa", Outils.sha1("mdputilisateur"), "galileo", "salut");
+		assertEquals("Autorisation supprimée ; galileo va recevoir un courriel de notification.", msg);
 	}
 	
 	@Test
@@ -206,17 +240,69 @@ public class PasserelleServiceWebXMLTestGuillaume {
 
 	@Test
 	public void testDemarrerEnregistrementParcours() {
-		fail("Not yet implemented");
+		api.quand("DemarrerEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"))
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("DemarrerEnregistrementParcours", "pseudo=galileo", "mdp=" + Outils.sha1("mdputilisateur"))
+			.repond("Trace créée.", "<trace><id>25</id><dateDebut>2018-01-24 13:43:23</dateDebut><terminee>0</terminee><idUtilisateur>7</idUtilisateur></trace>");
+		
+		Trace laTrace = new Trace();
+		String msg = PasserelleServicesWebXML.demarrerEnregistrementParcours("europa", Outils.sha1("mdputilisateurrrrrr"), laTrace);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		
+		laTrace = new Trace();
+		msg = PasserelleServicesWebXML.demarrerEnregistrementParcours("galileo", Outils.sha1("mdputilisateur"), laTrace);
+		assertEquals("Trace créée.", msg);
+		assertEquals(25, laTrace.getId());
+		assertEquals(false, laTrace.getTerminee());
+		assertEquals(7, laTrace.getIdUtilisateur());
 	}
 
 	@Test
 	public void testArreterEnregistrementParcours() {
-		fail("Not yet implemented");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "idTrace=4")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=2333")
+			.repond("Erreur : parcours inexistant.");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=22")
+			.repond("Erreur : vous n'êtes pas le propriétaire de ce parcours.");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=4")
+			.repond("Enregistrement terminé.");
+		
+		String msg = PasserelleServicesWebXML.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateurrrrrr"), 4);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		
+		msg = PasserelleServicesWebXML.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateur"), 2333);
+		assertEquals("Erreur : parcours inexistant.", msg);
+		
+		msg = PasserelleServicesWebXML.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateur"), 22);
+		assertEquals("Erreur : vous n'êtes pas le propriétaire de ce parcours.", msg);
+		
+		msg = PasserelleServicesWebXML.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateur"), 4);
+		assertEquals("Enregistrement terminé.", msg);
 	}
 	
 	@Test
 	public void testSupprimerUnUnParcours() {
-		fail("Not yet implemented");
+		api.quand("SupprimerUnParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "idTrace=10")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("SupprimerUnParcours", "pseudo=indigo", "mdp=" + "13e3668bbee30b004380052b086457b014504b3e", "idTrace=100")
+			.repond("Erreur : parcours inexistant.");
+		api.quand("SupprimerUnParcours", "pseudo=indigo", "mdp=" + "13e3668bbee30b004380052b086457b014504b3e", "idTrace=22")
+			.repond("Erreur : vous n'êtes pas le propriétaire de ce parcours.");
+		api.quand("SupprimerUnParcours", "pseudo=indigo", "mdp=" + "13e3668bbee30b004380052b086457b014504b3e", "idTrace=9")
+			.repond("Parcours supprimé.");
+		
+		String msg = PasserelleServicesWebXML.supprimerUnParcours("europa", Outils.sha1("mdputilisateurrrrrr"), 10);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		
+		msg = PasserelleServicesWebXML.supprimerUnParcours("indigo", "13e3668bbee30b004380052b086457b014504b3e", 100);
+		assertEquals("Erreur : parcours inexistant.", msg);
+		
+		msg = PasserelleServicesWebXML.supprimerUnParcours("indigo", "13e3668bbee30b004380052b086457b014504b3e", 22);
+		assertEquals("Erreur : vous n'êtes pas le propriétaire de ce parcours.", msg);
+		
+		msg = PasserelleServicesWebXML.supprimerUnParcours("indigo", "13e3668bbee30b004380052b086457b014504b3e", 9);
+		assertEquals("Parcours supprimé.", msg);
 	}
 	
 } // fin du test

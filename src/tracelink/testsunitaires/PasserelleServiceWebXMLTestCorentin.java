@@ -191,7 +191,21 @@ public class PasserelleServiceWebXMLTestCorentin {
 
 	@Test
 	public void testRetirerUneAutorisation() {
-		fail("Not yet implemented");
+		api.quand("RetirerUneAutorisation", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "pseudoARetirer=galileo", "texteMessage=salut")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("RetirerUneAutorisation", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "pseudoARetirer=totoo", "texteMessage=salut")
+			.repond("Erreur : pseudo utilisateur inexistant.");
+		api.quand("RetirerUneAutorisation", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "pseudoARetirer=galileo", "texteMessage=salut")
+			.repond("Autorisation supprimée ; galileo va recevoir un courriel de notification.");
+		
+		String msg = PasserelleServicesWebXMLCorentin.retirerUneAutorisation("europa", Outils.sha1("mdputilisateurrrrrr"), "galileo", "salut");
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		
+		msg = PasserelleServicesWebXMLCorentin.retirerUneAutorisation("europa", Outils.sha1("mdputilisateur"), "totoo", "salut");
+		assertEquals("Erreur : pseudo utilisateur inexistant.", msg);
+		
+		msg = PasserelleServicesWebXMLCorentin.retirerUneAutorisation("europa", Outils.sha1("mdputilisateur"), "galileo", "salut");
+		assertEquals("Autorisation supprimée ; galileo va recevoir un courriel de notification.", msg);
 	}
 	
 	@Test
@@ -246,7 +260,26 @@ public class PasserelleServiceWebXMLTestCorentin {
 
 	@Test
 	public void testArreterEnregistrementParcours() {
-		fail("Not yet implemented");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "idTrace=4")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=2333")
+			.repond("Erreur : parcours inexistant.");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=22")
+			.repond("Erreur : vous n'êtes pas le propriétaire de ce parcours.");
+		api.quand("ArreterEnregistrementParcours", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=4")
+			.repond("Enregistrement terminé.");
+		
+		String msg = PasserelleServicesWebXMLCorentin.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateurrrrrr"), 4);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		
+		msg = PasserelleServicesWebXMLCorentin.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateur"), 2333);
+		assertEquals("Erreur : parcours inexistant.", msg);
+		
+		msg = PasserelleServicesWebXMLCorentin.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateur"), 22);
+		assertEquals("Erreur : vous n'êtes pas le propriétaire de ce parcours.", msg);
+		
+		msg = PasserelleServicesWebXMLCorentin.arreterEnregistrementParcours("europa", Outils.sha1("mdputilisateur"), 4);
+		assertEquals("Enregistrement terminé.", msg);
 	}
 	
 	@Test
