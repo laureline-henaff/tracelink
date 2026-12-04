@@ -278,7 +278,7 @@ public class PasserelleServicesWebXMLYvan extends PasserelleXML {
 		String reponse = "";
 		try
 		{	// création d'un nouveau document XML à partir de l'URL du service web et des paramètres
-			String urlDuServiceWeb = _adresseHebergeur + _urlChangerDeMdp;
+			String urlDuServiceWeb = _adresseHebergeur + _urlDemanderMdp;
 			urlDuServiceWeb += "?pseudo=" + pseudo;
 
 			// création d'un flux en lecture (InputStream) à partir du service
@@ -381,7 +381,72 @@ public class PasserelleServicesWebXMLYvan extends PasserelleXML {
 	//    lesUtilisateurs : collection (vide) à remplir à partir des données fournies par le service web
 	public static String getLesUtilisateursQuiMautorisent(String pseudo, String mdpSha1, ArrayList<Utilisateur> lesUtilisateurs)
 	{
-		return "";				// METHODE A CREER ET TESTER
+		String reponse = "";
+		try
+		{	// création d'un nouveau document XML à partir de l'URL du service web et des paramètres
+			String urlDuServiceWeb = _adresseHebergeur + _urlGetLesUtilisateursQuiMautorisent ;
+			urlDuServiceWeb += "?pseudo=" + pseudo;
+			urlDuServiceWeb += "&mdpSha1=" + mdpSha1;
+
+			// création d'un flux en lecture (InputStream) à partir du service
+			InputStream unFluxEnLecture = getFluxEnLecture(urlDuServiceWeb);
+
+			// création d'un objet org.w3c.dom.Document à partir du flux ; il servira à parcourir le flux XML
+			Document leDocument = getDocumentXML(unFluxEnLecture);
+
+			// parsing du flux XML
+			Element racine = (Element) leDocument.getElementsByTagName("data").item(0);
+			reponse = racine.getElementsByTagName("reponse").item(0).getTextContent();
+
+			NodeList listeNoeudsUtilisateurs = leDocument.getElementsByTagName("utilisateur");
+			/* Exemple de données obtenues pour un utilisateur :
+				<utilisateur>
+					<id>2</id>
+					<pseudo>callisto</pseudo>
+					<adrMail>delasalle.sio.eleves@gmail.com</adrMail>
+					<numTel>22.33.44.55.66</numTel>
+					<niveau>1</niveau>
+					<dateCreation>2018-01-19 20:11:24</dateCreation>
+					<nbTraces>2</nbTraces>
+					<dateDerniereTrace>2018-01-19 13:08:48</dateDerniereTrace>
+				</utilisateur>
+			 */
+
+			// vider d'abord la collection avant de la remplir
+			lesUtilisateurs.clear();
+
+			// parcours de la liste des noeuds <utilisateur> et ajout dans la collection lesUtilisateurs
+			for (int i = 0 ; i <= listeNoeudsUtilisateurs.getLength()-1 ; i++)
+			{	// création de l'élément courant à chaque tour de boucle
+				Element courant = (Element) listeNoeudsUtilisateurs.item(i);
+
+				// lecture des balises intérieures
+				int unId = Integer.parseInt(courant.getElementsByTagName("id").item(0).getTextContent());
+				String unPseudo = courant.getElementsByTagName("pseudo").item(0).getTextContent();
+				String unMdpSha1 = "";								// par sécurité, on ne récupère pas le mot de passe
+				String uneAdrMail = courant.getElementsByTagName("adrMail").item(0).getTextContent();
+				String unNumTel = courant.getElementsByTagName("numTel").item(0).getTextContent();
+				int unNiveau = Integer.parseInt(courant.getElementsByTagName("niveau").item(0).getTextContent());
+				Date uneDateCreation = Outils.convertirEnDate(courant.getElementsByTagName("dateCreation").item(0).getTextContent(), formatDateUS);
+				int unNbTraces = Integer.parseInt(courant.getElementsByTagName("nbTraces").item(0).getTextContent());
+				Date uneDateDerniereTrace = null;
+				if (unNbTraces > 0)
+					uneDateDerniereTrace = Outils.convertirEnDate(courant.getElementsByTagName("dateDerniereTrace").item(0).getTextContent(), formatDateUS);
+
+				// crée un objet Utilisateur
+				Utilisateur unUtilisateur = new Utilisateur(unId, unPseudo, unMdpSha1, uneAdrMail, unNumTel, unNiveau, uneDateCreation, unNbTraces, uneDateDerniereTrace);
+
+				// ajoute l'utilisateur à la collection lesUtilisateurs
+				lesUtilisateurs.add(unUtilisateur);
+			}
+
+			// retour de la réponse du service web
+			return reponse;
+		}
+		catch (Exception ex)
+		{	String msg = "Erreur : " + ex.getMessage();
+			return msg;
+		}
 	}
 
 	// Méthode statique pour demander une autorisation (service DemanderUneAutorisation)
@@ -393,7 +458,33 @@ public class PasserelleServicesWebXMLYvan extends PasserelleXML {
 	//   nomPrenom : le nom et le prénom du demandeur
 	public static String demanderUneAutorisation(String pseudo, String mdpSha1, String pseudoDestinataire, String texteMessage, String nomPrenom)
 	{
-		return "";				// METHODE A CREER ET TESTER
+		String reponse = "";
+		try
+		{	// création d'un nouveau document XML à partir de l'URL du service web et des paramètres
+			String urlDuServiceWeb = _adresseHebergeur + _urlDemanderUneAutorisation;
+			urlDuServiceWeb += "?pseudo=" + pseudo;
+			urlDuServiceWeb += "&mdp=" + mdpSha1;
+			urlDuServiceWeb += "&pseudoDestinataire=" + pseudoDestinataire;
+			urlDuServiceWeb += "&texteMessage=" + texteMessage;
+			urlDuServiceWeb += "&nomPrenom=" + nomPrenom;
+
+			// création d'un flux en lecture (InputStream) à partir du service
+			InputStream unFluxEnLecture = getFluxEnLecture(urlDuServiceWeb);
+
+			// création d'un objet org.w3c.dom.Document à partir du flux ; il servira à parcourir le flux XML
+			Document leDocument = getDocumentXML(unFluxEnLecture);
+
+			// parsing du flux XML
+			Element racine = (Element) leDocument.getElementsByTagName("data").item(0);
+			reponse = racine.getElementsByTagName("reponse").item(0).getTextContent();
+
+			// retour de la réponse du service web
+			return reponse;
+		}
+		catch (Exception ex)
+		{	String msg = "Erreur : " + ex.getMessage();
+			return msg;
+		}
 	}
 	
 	// Méthode statique pour retirer une autorisation (service RetirerUneAutorisation)
@@ -439,7 +530,47 @@ public class PasserelleServicesWebXMLYvan extends PasserelleXML {
 	//    lePoint : un objet PointDeTrace (vide) qui permettra de récupérer le numéro attribué à partir des données fournies par le service web
 	public static String envoyerPosition(String pseudo, String mdpSha1, PointDeTrace lePoint)
 	{
-		return "";				// METHODE A CREER ET TESTER
+		String reponse = "";
+		try
+		{	// création d'un nouveau document XML à partir de l'URL du service web et des paramètres
+			String urlDuServiceWeb = _adresseHebergeur + _urlEnvoyerPosition;
+			urlDuServiceWeb += "?pseudo=" + pseudo;
+			urlDuServiceWeb += "&mdp="+ mdpSha1;
+			urlDuServiceWeb += "&idTrace=" + lePoint.getIdTrace();
+			urlDuServiceWeb += "&dateHeure=" + Outils.formaterDateHeureUS(lePoint.getDateHeure()).replace(" ", "%20");
+			urlDuServiceWeb += "&latitude=" + lePoint.getLatitude();
+			urlDuServiceWeb += "&longitude=" + lePoint.getLongitude();
+			urlDuServiceWeb += "&altitude=" + lePoint.getAltitude();
+			urlDuServiceWeb += "&rythmeCardio=" + lePoint.getRythmeCardio();
+
+			// http://localhost/ws-php-couasnon/tracegps/api/EnvoyerPosition?
+//			pseudo=europa&
+//					mdp=111111111111&
+//					idTrace=3&
+//					dateHeure=2018-01-19%2013:10:28&
+//					latitude=48.2159&
+//					longitude=-1.5485&
+//					altitude=110&
+//					rythmeCardio=86&
+//					lang=xml
+				
+			// création d'un flux en lecture (InputStream) à partir du service
+			InputStream unFluxEnLecture = getFluxEnLecture(urlDuServiceWeb);
+
+			// création d'un objet org.w3c.dom.Document à partir du flux ; il servira à parcourir le flux XML
+			Document leDocument = getDocumentXML(unFluxEnLecture);
+
+			// parsing du flux XML
+			Element racine = (Element) leDocument.getElementsByTagName("data").item(0);
+			reponse = racine.getElementsByTagName("reponse").item(0).getTextContent();
+
+			// retour de la réponse du service web
+			return reponse;
+		}
+		catch (Exception ex)
+		{	String msg = "Erreur : " + ex.getMessage();
+			return msg;
+		}
 	}
 	
 	// Méthode statique pour obtenir un parcours et la liste de ses points (service GetUnParcoursEtSesPoints)
@@ -450,7 +581,89 @@ public class PasserelleServicesWebXMLYvan extends PasserelleXML {
 	//    laTrace : objet Trace (vide) à remplir à partir des données fournies par le service web
 	public static String getUnParcoursEtSesPoints(String pseudo, String mdpSha1, int idTrace, Trace laTrace)
 	{
-		return "";				// METHODE A CREER ET TESTER
+		String reponse = "";
+		try
+		{	// création d'un nouveau document XML à partir de l'URL du service web et des paramètres
+			String urlDuServiceWeb = _adresseHebergeur + _urlGetUnParcoursEtSesPoints;
+			urlDuServiceWeb += "?pseudo=" + pseudo;
+			urlDuServiceWeb += "&mdp=" + mdpSha1;
+			urlDuServiceWeb += "&idTrace=" + idTrace;
+
+			// création d'un flux en lecture (InputStream) à partir du service
+			InputStream unFluxEnLecture = getFluxEnLecture(urlDuServiceWeb);
+
+			// création d'un objet org.w3c.dom.Document à partir du flux ; il servira à parcourir le flux XML
+			Document leDocument = getDocumentXML(unFluxEnLecture);
+
+			// parsing du flux XML
+			Element racine = (Element) leDocument.getElementsByTagName("data").item(0);
+			reponse = racine.getElementsByTagName("reponse").item(0).getTextContent();
+			
+			if (reponse.equals("Données de la trace demandée.")) {
+				racine = (Element) leDocument.getElementsByTagName("trace").item(0);
+				laTrace.setId(Integer.valueOf(racine.getElementsByTagName("id").item(0).getTextContent()));
+				laTrace.setDateHeureDebut(Outils.convertirEnDate(racine.getElementsByTagName("dateHeureDebut").item(0).getTextContent(), formatDateUS));
+				String terminee = racine.getElementsByTagName("terminee").item(0).getTextContent();
+				if (terminee.equals("0")) laTrace.setTerminee(false);
+				else laTrace.setTerminee(true);
+				if (laTrace.getTerminee()) {
+					laTrace.setDateHeureFin(Outils.convertirEnDate(racine.getElementsByTagName("dateHeureFin").item(0).getTextContent(), formatDateUS));
+				}
+				laTrace.setIdUtilisateur(Integer.valueOf(racine.getElementsByTagName("idUtilisateur").item(0).getTextContent()));
+			}
+
+			NodeList listeNoeudsPoints = leDocument.getElementsByTagName("point");
+			/* Exemple de données obtenues pour un utilisateur :
+			<data>
+				<reponse>Données de la trace demandée.</reponse>
+				<donnees>
+					<trace>
+						<id>2</id>
+						<dateHeureDebut>2018-01-19 13:08:48</dateHeureDebut>
+						<terminee>0</terminee>
+						<dateHeureFin/>
+						<idUtilisateur>2</idUtilisateur>
+					</trace>
+					<point>
+						<idPoint>1</idPoint>
+						<latitude>48.2109</latitude>
+						<longitude>-1.5535</longitude>
+						<altitude>60</altitude>
+						<dateHeure>2018-01-19 13:08:48</dateHeure>
+						<rythmeCardiaque>81</rythmeCardiaque>
+					</point>
+			 */
+
+			// vider d'abord la collection avant de la remplir
+			laTrace.viderListePoints();
+
+			// parcours de la liste des noeuds <utilisateur> et ajout dans la collection lesUtilisateurs
+			for (int i = 0 ; i <= listeNoeudsPoints.getLength()-1 ; i++)
+			{	// création de l'élément courant à chaque tour de boucle
+				Element courant = (Element) listeNoeudsPoints.item(i);
+
+				// lecture des balises intérieures
+				int unIdPoint = Integer.parseInt(courant.getElementsByTagName("idPoint").item(0).getTextContent());
+				double uneLat = Double.valueOf(courant.getElementsByTagName("latitude").item(0).getTextContent());
+				double uneLong = Double.valueOf(courant.getElementsByTagName("longitude").item(0).getTextContent());
+				double uneAlt = Double.valueOf(courant.getElementsByTagName("altitude").item(0).getTextContent());
+				Date uneDateHeure = Outils.convertirEnDate(courant.getElementsByTagName("dateHeure").item(0).getTextContent(), formatDateUS);
+				int unRythmeCardiaque = Integer.parseInt(courant.getElementsByTagName("rythmeCardiaque").item(0).getTextContent());
+
+				// crée un objet Utilisateur
+				PointDeTrace unPDT = new PointDeTrace(idTrace, unIdPoint, uneLat, uneLong, uneAlt, uneDateHeure, unRythmeCardiaque);
+
+				// ajoute l'utilisateur à la collection lesUtilisateurs
+				laTrace.ajouterPoint(unPDT);
+			}
+
+			// retour de la réponse du service web
+			return reponse;
+		}
+		catch (Exception ex)
+		{	String msg = "Erreur : " + ex.getMessage();
+			return msg;
+		}
 	}
 	
 	// Méthode statique pour obtenir la liste des parcours d'un utilisateur (service GetLesParcoursDunUtilisateur)
@@ -549,7 +762,31 @@ public class PasserelleServicesWebXMLYvan extends PasserelleXML {
 	//   idTrace : l'id de la trace à supprimer
 	public static String supprimerUnParcours(String pseudo, String mdpSha1, int idTrace)
 	{
-		return "";				// METHODE A CREER ET TESTER
+		String reponse = "";
+		try
+		{	// création d'un nouveau document XML à partir de l'URL du service web et des paramètres
+			String urlDuServiceWeb = _adresseHebergeur + _urlSupprimerUnParcours;
+			urlDuServiceWeb += "?pseudo=" + pseudo;
+			urlDuServiceWeb += "&mdp=" + mdpSha1;
+			urlDuServiceWeb += "&idTrace=" + idTrace;
+
+			// création d'un flux en lecture (InputStream) à partir du service
+			InputStream unFluxEnLecture = getFluxEnLecture(urlDuServiceWeb);
+
+			// création d'un objet org.w3c.dom.Document à partir du flux ; il servira à parcourir le flux XML
+			Document leDocument = getDocumentXML(unFluxEnLecture);
+
+			// parsing du flux XML
+			Element racine = (Element) leDocument.getElementsByTagName("data").item(0);
+			reponse = racine.getElementsByTagName("reponse").item(0).getTextContent();
+
+			// retour de la réponse du service web
+			return reponse;
+		}
+		catch (Exception ex)
+		{	String msg = "Erreur : " + ex.getMessage();
+			return msg;
+		}
 	}
 	
 	// Méthode statique pour démarrer l'enregistrement d'un parcours (service DemarrerEnregistrementParcours)
@@ -559,7 +796,40 @@ public class PasserelleServicesWebXMLYvan extends PasserelleXML {
 	//    laTrace : un objet Trace (vide) à remplir à partir des données fournies par le service web
 	public static String demarrerEnregistrementParcours(String pseudo, String mdpSha1, Trace laTrace)
 	{
-		return "";				// METHODE A CREER ET TESTER
+		String reponse = "";
+		try
+		{	// création d'un nouveau document XML à partir de l'URL du service web et des paramètres
+			String urlDuServiceWeb = _adresseHebergeur + _urlDemarrerEnregistrementParcours;
+			urlDuServiceWeb += "?pseudo=" + pseudo;
+			urlDuServiceWeb += "&mdp=" + mdpSha1;
+
+			// création d'un flux en lecture (InputStream) à partir du service
+			InputStream unFluxEnLecture = getFluxEnLecture(urlDuServiceWeb);
+
+			// création d'un objet org.w3c.dom.Document à partir du flux ; il servira à parcourir le flux XML
+			Document leDocument = getDocumentXML(unFluxEnLecture);
+
+			// parsing du flux XML
+			Element racine = (Element) leDocument.getElementsByTagName("data").item(0);
+			reponse = racine.getElementsByTagName("reponse").item(0).getTextContent();
+			
+			if (reponse.equals("Trace créée.")) {
+				racine = (Element) leDocument.getElementsByTagName("trace").item(0);
+				laTrace.setId(Integer.valueOf(racine.getElementsByTagName("id").item(0).getTextContent()));
+				laTrace.setDateHeureDebut(Outils.convertirEnDate(racine.getElementsByTagName("dateDebut").item(0).getTextContent(), formatDateUS));
+				String terminee = racine.getElementsByTagName("terminee").item(0).getTextContent();
+				if (terminee.equals("0")) laTrace.setTerminee(false);
+				else laTrace.setTerminee(true);
+				laTrace.setIdUtilisateur(Integer.valueOf(racine.getElementsByTagName("idUtilisateur").item(0).getTextContent()));
+			}
+			
+			// retour de la réponse du service web
+			return reponse;
+		}
+		catch (Exception ex)
+		{	String msg = "Erreur : " + ex.getMessage();
+			return msg;
+		}
 	}
 		
 	// Méthode statique pour terminer l'enregistrement d'un parcours (service ArreterEnregistrementParcours)
