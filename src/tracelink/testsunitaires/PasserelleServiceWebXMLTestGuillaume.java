@@ -212,26 +212,33 @@ public class PasserelleServiceWebXMLTestGuillaume {
 	
 	@Test
 	public void testEnvoyerPosition() throws ParseException {
-		api.quand("EnvoyerPosition", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "idTrace=23")
+		String[] position = {"dateHeure=2018-01-24 13:42:21", "latitude=48.15", "longitude=-1.68", "altitude=50.0", "rythmeCardio=80"};
+		api.quand("EnvoyerPosition", avec(position, "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "idTrace=23"))
 			.repond("Erreur : authentification incorrecte.");
-		
+		api.quand("EnvoyerPosition", avec(position, "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=2333"))
+			.repond("Erreur : le numéro de trace n'existe pas.");
+		api.quand("EnvoyerPosition", avec(position, "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=22"))
+			.repond("Erreur : le numéro de trace ne correspond pas à cet utilisateur.");
+		api.quand("EnvoyerPosition", avec(position, "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=4"))
+			.repond("Point créé.");
+
 		Date laDate = Outils.convertirEnDateHeure("24/01/2018 13:42:21");
 		
 		PointDeTrace lePoint = new PointDeTrace(23, 0, 48.15, -1.68, 50, laDate, 80);
 		String msg = PasserelleServicesWebXMLGuillaume.envoyerPosition("europa", Outils.sha1("mdputilisateurrrrrr"), lePoint);
 		assertEquals("Erreur : authentification incorrecte.", msg);
 		
-//		lePoint = new PointDeTrace(2333, 0, 48.15, -1.68, 50, laDate, 80);
-//		msg = PasserelleServicesWebXML.envoyerPosition("europa", Outils.sha1("mdputilisateur"), lePoint);
-//		assertEquals("Erreur : le numéro de trace n'existe pas.", msg);
-//		
-//		lePoint = new PointDeTrace(22, 0, 48.15, -1.68, 50, laDate, 80);
-//		msg = PasserelleServicesWebXML.envoyerPosition("europa", Outils.sha1("mdputilisateur"), lePoint);
-//		assertEquals("Erreur : le numéro de trace ne correspond pas à cet utilisateur.", msg);	
-//		
-//		lePoint = new PointDeTrace(4, 0, 48.15, -1.68, 50, laDate, 80);
-//		msg = PasserelleServicesWebXML.envoyerPosition("europa", Outils.sha1("mdputilisateur"), lePoint);
-//		assertEquals("Point créé.", msg);	
+		lePoint = new PointDeTrace(2333, 0, 48.15, -1.68, 50, laDate, 80);
+		msg = PasserelleServicesWebXMLGuillaume.envoyerPosition("europa", Outils.sha1("mdputilisateur"), lePoint);
+		assertEquals("Erreur : le numéro de trace n'existe pas.", msg);
+		
+		lePoint = new PointDeTrace(22, 0, 48.15, -1.68, 50, laDate, 80);
+		msg = PasserelleServicesWebXMLGuillaume.envoyerPosition("europa", Outils.sha1("mdputilisateur"), lePoint);
+		assertEquals("Erreur : le numéro de trace ne correspond pas à cet utilisateur.", msg);	
+		
+		lePoint = new PointDeTrace(4, 0, 48.15, -1.68, 50, laDate, 80);
+		msg = PasserelleServicesWebXMLGuillaume.envoyerPosition("europa", Outils.sha1("mdputilisateur"), lePoint);
+		assertEquals("Point créé.", msg);	
 
 	}
 
@@ -250,6 +257,7 @@ public class PasserelleServiceWebXMLTestGuillaume {
 		msg = PasserelleServicesWebXMLGuillaume.demarrerEnregistrementParcours("galileo", Outils.sha1("mdputilisateur"), laTrace);
 		assertEquals("Trace créée.", msg);
 		assertEquals(25, laTrace.getId());
+		assertEquals("2018-01-24 13:43:23", Outils.formaterDateHeureUS(laTrace.getDateHeureDebut()));
 		assertEquals(false, laTrace.getTerminee());
 		assertEquals(7, laTrace.getIdUtilisateur());
 	}
@@ -430,6 +438,14 @@ public class PasserelleServiceWebXMLTestGuillaume {
 		assertEquals(110, lePoint.getAltitude(), 0.000001);
 		assertEquals("2018-01-19 13:11:48", Outils.formaterDateHeureUS(lePoint.getDateHeure()));
 		assertEquals(86, lePoint.getRythmeCardio());
+	}
+	
+	// paramètres propres à un appel + paramètres communs à plusieurs appels
+	private static String[] avec(String[] communs, String... autres) {
+		String[] tous = new String[communs.length + autres.length];
+		System.arraycopy(autres, 0, tous, 0, autres.length);
+		System.arraycopy(communs, 0, tous, autres.length, communs.length);
+		return tous;
 	}
 	
 } // fin du test

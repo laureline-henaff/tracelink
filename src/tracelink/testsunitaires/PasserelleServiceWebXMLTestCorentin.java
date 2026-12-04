@@ -256,6 +256,7 @@ public class PasserelleServiceWebXMLTestCorentin {
 		msg = PasserelleServicesWebXMLCorentin.demarrerEnregistrementParcours("galileo", Outils.sha1("mdputilisateur"), laTrace);
 		assertEquals("Trace créée.", msg);	
 		assertEquals(25, laTrace.getId());
+		assertEquals("2018-01-24 13:43:23", Outils.formaterDateHeureUS(laTrace.getDateHeureDebut()));
 		assertEquals(false, laTrace.getTerminee());
 		assertEquals(7, laTrace.getIdUtilisateur());
 	}
@@ -399,6 +400,42 @@ public class PasserelleServiceWebXMLTestCorentin {
 		assertEquals(1, laTrace.getId());
 		assertEquals(false, laTrace.getTerminee());
 		assertNull(laTrace.getDateHeureFin());
+	}
+	
+	@Test
+	public void testGetUnParcoursEtSesPoints() {
+		api.quand("GetUnParcoursEtSesPoints", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "idTrace=2")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("GetUnParcoursEtSesPoints", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "idTrace=2")
+			.repond("Données de la trace demandée.", 
+				"<trace><id>2</id><dateHeureDebut>2018-01-19 13:08:48</dateHeureDebut><terminee>1</terminee>"
+				+ "<dateHeureFin>2018-01-19 13:11:48</dateHeureFin><idUtilisateur>2</idUtilisateur></trace>"
+				+ "<point><idPoint>1</idPoint><latitude>48.2109</latitude><longitude>-1.5535</longitude><altitude>60</altitude>"
+				+ "<dateHeure>2018-01-19 13:08:48</dateHeure><rythmeCardiaque>81</rythmeCardiaque></point>"
+				+ "<point><idPoint>2</idPoint><latitude>48.2159</latitude><longitude>-1.5485</longitude><altitude>110</altitude>"
+				+ "<dateHeure>2018-01-19 13:11:48</dateHeure><rythmeCardiaque>86</rythmeCardiaque></point>");
+		
+		Trace laTrace = new Trace();
+		String msg = PasserelleServicesWebXMLCorentin.getUnParcoursEtSesPoints("europa", Outils.sha1("mdputilisateurrrrrr"), 2, laTrace);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		assertEquals(0, laTrace.getNombrePoints());
+		
+		msg = PasserelleServicesWebXMLCorentin.getUnParcoursEtSesPoints("europa", Outils.sha1("mdputilisateur"), 2, laTrace);
+		assertEquals("Données de la trace demandée.", msg);
+		assertEquals(2, laTrace.getId());
+		assertEquals("2018-01-19 13:08:48", Outils.formaterDateHeureUS(laTrace.getDateHeureDebut()));
+		assertEquals(true, laTrace.getTerminee());
+		assertEquals("2018-01-19 13:11:48", Outils.formaterDateHeureUS(laTrace.getDateHeureFin()));
+		assertEquals(2, laTrace.getIdUtilisateur());
+		assertEquals(2, laTrace.getNombrePoints());
+		PointDeTrace lePoint = laTrace.getLesPointsDeTrace().get(1);
+		assertEquals(2, lePoint.getIdTrace());
+		assertEquals(2, lePoint.getId());
+		assertEquals(48.2159, lePoint.getLatitude(), 0.000001);
+		assertEquals(-1.5485, lePoint.getLongitude(), 0.000001);
+		assertEquals(110, lePoint.getAltitude(), 0.000001);
+		assertEquals("2018-01-19 13:11:48", Outils.formaterDateHeureUS(lePoint.getDateHeure()));
+		assertEquals(86, lePoint.getRythmeCardio());
 	}
 	
 	// paramètres propres à un appel + paramètres communs à plusieurs appels

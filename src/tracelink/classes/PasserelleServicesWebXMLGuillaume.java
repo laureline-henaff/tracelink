@@ -537,7 +537,7 @@ public class PasserelleServicesWebXMLGuillaume extends PasserelleXML {
 			urlDuServiceWeb += "?pseudo=" + pseudo;
 			urlDuServiceWeb += "&mdp="+ mdpSha1;
 			urlDuServiceWeb += "&idTrace=" + lePoint.getIdTrace();
-			urlDuServiceWeb += "&dateHeure=" + lePoint.getDateHeure();
+			urlDuServiceWeb += "&dateHeure=" + Outils.formaterDateHeureUS(lePoint.getDateHeure()).replace(" ", "%20");
 			urlDuServiceWeb += "&latitude=" + lePoint.getLatitude();
 			urlDuServiceWeb += "&longitude=" + lePoint.getLongitude();
 			urlDuServiceWeb += "&altitude=" + lePoint.getAltitude();
@@ -806,7 +806,7 @@ public class PasserelleServicesWebXMLGuillaume extends PasserelleXML {
 			if (reponse.equals("Trace créée.")) {
 				racine = (Element) leDocument.getElementsByTagName("trace").item(0);
 				laTrace.setId(Integer.valueOf(racine.getElementsByTagName("id").item(0).getTextContent()));
-				laTrace.setDateHeureDebut(Outils.convertirEnDateHeure(racine.getElementsByTagName("dateDebut").item(0).getTextContent()));
+				laTrace.setDateHeureDebut(Outils.convertirEnDate(racine.getElementsByTagName("dateDebut").item(0).getTextContent(), formatDateUS));
 				String terminee = racine.getElementsByTagName("terminee").item(0).getTextContent();
 				if (terminee.equals("0")) laTrace.setTerminee(false);
 				else laTrace.setTerminee(true);

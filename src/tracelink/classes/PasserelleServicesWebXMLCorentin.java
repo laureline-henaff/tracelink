@@ -602,12 +602,12 @@ public class PasserelleServicesWebXMLCorentin extends PasserelleXML {
 			if (reponse.equals("Données de la trace demandée.")) {
 				racine = (Element) leDocument.getElementsByTagName("trace").item(0);
 				laTrace.setId(Integer.valueOf(racine.getElementsByTagName("id").item(0).getTextContent()));
-				laTrace.setDateHeureDebut(Outils.convertirEnDateHeure(racine.getElementsByTagName("dateHeureDebut").item(0).getTextContent()));
+				laTrace.setDateHeureDebut(Outils.convertirEnDate(racine.getElementsByTagName("dateHeureDebut").item(0).getTextContent(), formatDateUS));
 				String terminee = racine.getElementsByTagName("terminee").item(0).getTextContent();
 				if (terminee.equals("0")) laTrace.setTerminee(false);
 				else laTrace.setTerminee(true);
 				if (laTrace.getTerminee()) {
-					laTrace.setDateHeureFin(Outils.convertirEnDateHeure(racine.getElementsByTagName("dateHeureFin").item(0).getTextContent()));
+					laTrace.setDateHeureFin(Outils.convertirEnDate(racine.getElementsByTagName("dateHeureFin").item(0).getTextContent(), formatDateUS));
 				}
 				laTrace.setIdUtilisateur(Integer.valueOf(racine.getElementsByTagName("idUtilisateur").item(0).getTextContent()));
 			}
@@ -817,7 +817,7 @@ public class PasserelleServicesWebXMLCorentin extends PasserelleXML {
 			if (reponse.equals("Trace créée.")) {
 				racine = (Element) leDocument.getElementsByTagName("trace").item(0);
 				laTrace.setId(Integer.valueOf(racine.getElementsByTagName("id").item(0).getTextContent()));
-				laTrace.setDateHeureDebut(Outils.convertirEnDateHeure(racine.getElementsByTagName("dateDebut").item(0).getTextContent()));
+				laTrace.setDateHeureDebut(Outils.convertirEnDate(racine.getElementsByTagName("dateDebut").item(0).getTextContent(), formatDateUS));
 				String terminee = racine.getElementsByTagName("terminee").item(0).getTextContent();
 				if (terminee.equals("0")) laTrace.setTerminee(false);
 				else laTrace.setTerminee(true);
