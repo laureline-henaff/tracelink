@@ -23,9 +23,20 @@ Le nom vient des deux idées au cœur du projet :
 | `Utilisateur` | Pseudo, mot de passe hashé (SHA-1), mail, téléphone, niveau, nombre de traces… |
 | `Outils` | Outils pour les nombres, les dates (formats FR et US), les chaînes et le hash SHA-1 |
 
-### Passerelle vers les services web (`PasserelleServicesWebXML`)
+### Passerelles vers les services web (`PasserelleServicesWebXML*`)
 
-Elle appelle l'API TraceGPS et lit les réponses XML avec JAXP, inclus dans le JDK et le SDK Android.
+Elles appellent l'API TraceGPS et lisent les réponses XML avec JAXP, inclus dans le JDK et le SDK Android.
+
+Le projet contient quatre passerelles qui proposent les mêmes services. Chacune vise sa propre instance de l'API :
+
+| Classe | Adresse par défaut |
+|---|---|
+| `PasserelleServicesWebXML` (passerelle de base) | `http://127.0.0.1/ws-php-cartron/tracegps/api/` |
+| `PasserelleServicesWebXMLCorentin` | `http://127.0.0.1/ws-php-couasnon/tracegps/api/` |
+| `PasserelleServicesWebXMLGuillaume` | `http://127.0.0.1/ws-php-onfray/tracegps/api/` |
+| `PasserelleServicesWebXMLYvan` | `http://127.0.0.1/ws-php-fortounatto/tracegps/api/` |
+
+Services disponibles :
 
 | Domaine | Services |
 |---|---|
@@ -50,7 +61,7 @@ Elles lisent un fichier de trace pour remplir un objet `Trace` :
 ```
 src/tracelink/
 ├── classes/          # Modèle métier, outils et passerelles
-├── testsunitaires/   # Tests JUnit 4 (Point, PointDeTrace, Trace, Utilisateur, services web)
+├── testsunitaires/   # Tests JUnit 4 du modèle et des quatre passerelles, avec une fausse API
 └── testsvisuels/     # Programmes main() pour vérifier les résultats à l'écran
 ```
 
@@ -58,13 +69,19 @@ src/tracelink/
 
 ## Configuration
 
-L'adresse de l'API se règle dans `PasserelleServicesWebXML.java` :
+L'adresse par défaut de l'API se règle dans chaque passerelle (par exemple `PasserelleServicesWebXML.java`) :
 
 ```java
 // Hébergeur distant
 //private static String _adresseHebergeur = "http://sio.lyceedelasalle.fr/tracegps/api/";
 // Poste de développement
 private static String _adresseHebergeur = "http://127.0.0.1/ws-php-cartron/tracegps/api/";
+```
+
+Elle peut aussi être changée pendant l'exécution, sans modifier le code :
+
+```java
+PasserelleServicesWebXML.setAdresseHebergeur("http://sio.lyceedelasalle.fr/tracegps/api/");
 ```
 
 ---
@@ -94,15 +111,58 @@ if (msg.equals("")) {
 
 ## Tests
 
-- **Tests unitaires** (`src/tracelink/testsunitaires`) : à lancer avec **JUnit 4**.
-- **Tests visuels** (`src/tracelink/testsvisuels`) : classes avec un `main()`, à exécuter directement.
-  Les fichiers de données (`.gpx`, `.tcx`, `.pwx`) doivent se trouver dans le dossier d'exécution.
-  Les tests des services web demandent une API TraceGPS joignable à l'adresse configurée.
+### Tests unitaires (`src/tracelink/testsunitaires`)
+
+À lancer avec **JUnit 4**. Ils **n'ont pas besoin de l'API TraceGPS** ni d'accès réseau : **131 tests**, tous au vert.
+
+| Classe de test | Ce qui est testé | Tests |
+|---|---|---|
+| `PointTest` | `Point` : accesseurs, distance entre deux points, `toString` | 9 |
+| `PointDeTraceTest` | `PointDeTrace` : accesseurs, temps et distance cumulés, vitesse, `toString` | 12 |
+| `TraceTest` | `Trace` : ajout de points, distance, durée, dénivelés, vitesse moyenne, centre, `toString` | 14 |
+| `UtilisateurTest` | `Utilisateur` : accesseurs, correction du numéro de téléphone, `toString` | 19 |
+| `PasserelleServiceWebXMLTest` | Passerelle de base : tous les services web | 12 |
+| `PasserelleServiceWebXMLTestCorentin` | Passerelle de Corentin : tous les services web | 15 |
+| `PasserelleServiceWebXMLTestGuillaume` | Passerelle de Guillaume : tous les services web | 15 |
+| `PasserelleServiceWebXMLTestYvan` | Passerelle d'Yvan : tous les services web | 15 |
+
+#### La fausse API (`FausseApiTraceGPS`)
+
+Les tests des passerelles démarrent un petit serveur HTTP local (celui fourni avec le JDK), qui joue le rôle de l'API TraceGPS. Chaque test prépare les réponses dont il a besoin, puis appelle la passerelle :
+
+```java
+api.quand("Connecter", "pseudo=admin", "mdpSha1=" + Outils.sha1("mdpadmin")).repond("Administrateur authentifié.");
+assertEquals("Administrateur authentifié.", PasserelleServicesWebXML.connecter("admin", Outils.sha1("mdpadmin")));
+```
+
+- **Paramètres** : une réponse n'est renvoyée que si le service **et tous les paramètres** indiqués correspondent à la requête. Les tests vérifient donc aussi l'URL construite par la passerelle.
+- **Diagnostic** : si aucune réponse ne correspond, la fausse API renvoie un message qui décrit la requête reçue. L'échec du test montre alors ce que la passerelle a vraiment envoyé.
+- **Données** : pour les services qui renvoient des données (utilisateurs, traces, points), le contenu de la balise `<donnees>` se passe en second argument de `repond(...)`. Les tests vérifient ensuite les objets remplis par la passerelle, dates comprises.
+- **Adresse** : chaque classe de test fait pointer sa passerelle vers la fausse API avec `setAdresseHebergeur(...)`, puis remet l'adresse d'origine à la fin.
+
+Ces tests vérifient le comportement des passerelles, pas celui de l'API PHP : les réponses préparées reprennent les messages attendus de l'API réelle.
+
+#### Lancer les tests en ligne de commande
+
+Depuis la racine du projet, avec `junit-4.13.2.jar` et `hamcrest-core-1.3.jar` dans un dossier `lib/` :
+
+```bash
+javac -encoding UTF-8 -cp "lib/*" -d bin $(find src -name "*.java")
+java -cp "bin:lib/*" org.junit.runner.JUnitCore tracelink.testsunitaires.PasserelleServiceWebXMLTest
+```
+
+Sous Windows, remplacer `:` par `;` dans le classpath. Dans Eclipse ou IntelliJ, un clic droit sur `testsunitaires` puis *Run As → JUnit Test* lance toutes les classes.
+
+### Tests visuels (`src/tracelink/testsvisuels`)
+
+Ce sont des classes avec un `main()`, à exécuter directement :
+- les fichiers de données (`.gpx`, `.tcx`, `.pwx`) doivent se trouver dans le dossier d'exécution ;
+- les tests des services web demandent une API TraceGPS joignable à l'adresse configurée.
 
 ---
 
 ## Prérequis
 
 - JDK 8 ou plus
-- JUnit 4 (pour les tests unitaires)
-- Une instance de l'API TraceGPS (pour les services web)
+- JUnit 4 et Hamcrest Core 1.3 (pour les tests unitaires)
+- Une instance de l'API TraceGPS (pour utiliser les services web et pour les tests visuels ; inutile pour les tests unitaires)
