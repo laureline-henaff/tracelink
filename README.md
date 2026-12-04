@@ -113,7 +113,7 @@ if (msg.equals("")) {
 
 ### Tests unitaires (`src/tracelink/testsunitaires`)
 
-À lancer avec **JUnit 4**. Ils **n'ont pas besoin de l'API TraceGPS** ni d'accès réseau : **131 tests**, tous au vert.
+À lancer avec **JUnit 4**. Ils **n'ont pas besoin de l'API TraceGPS** ni d'accès réseau : **111 tests**, tous au vert.
 
 | Classe de test | Ce qui est testé | Tests |
 |---|---|---|
