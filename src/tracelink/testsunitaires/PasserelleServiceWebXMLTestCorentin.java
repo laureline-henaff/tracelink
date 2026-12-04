@@ -9,6 +9,7 @@ import static org.junit.Assert.*;
 
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.Date;
 
 import org.junit.AfterClass;
@@ -20,6 +21,7 @@ import tracelink.classes.Outils;
 import tracelink.classes.PasserelleServicesWebXMLCorentin;
 import tracelink.classes.PointDeTrace;
 import tracelink.classes.Trace;
+import tracelink.classes.Utilisateur;
 
 public class PasserelleServiceWebXMLTestCorentin {
 	
@@ -306,6 +308,99 @@ public class PasserelleServiceWebXMLTestCorentin {
 		assertEquals("Parcours supprimé.", msg);	
 	}
 
+	// deux utilisateurs au format renvoyé par l'API (le second n'a encore aucune trace)
+	private static final String DEUX_UTILISATEURS = "<lesUtilisateurs>"
+		+ "<utilisateur><id>2</id><pseudo>callisto</pseudo><adrMail>delasalle.sio.eleves@gmail.com</adrMail><numTel>22.33.44.55.66</numTel>"
+		+ "<niveau>1</niveau><dateCreation>2018-01-19 20:11:24</dateCreation><nbTraces>2</nbTraces><dateDerniereTrace>2018-01-19 13:08:48</dateDerniereTrace></utilisateur>"
+		+ "<utilisateur><id>5</id><pseudo>galileo</pseudo><adrMail>galileo@gmail.com</adrMail><numTel>11.22.33.44.55</numTel>"
+		+ "<niveau>1</niveau><dateCreation>2018-01-20 08:00:00</dateCreation><nbTraces>0</nbTraces></utilisateur>"
+		+ "</lesUtilisateurs>";
+	
+	// vérifie que la collection contient les deux utilisateurs de DEUX_UTILISATEURS
+	private static void verifierDeuxUtilisateurs(ArrayList<Utilisateur> lesUtilisateurs) {
+		assertEquals(2, lesUtilisateurs.size());
+		Utilisateur callisto = lesUtilisateurs.get(0);
+		assertEquals(2, callisto.getId());
+		assertEquals("callisto", callisto.getPseudo());
+		assertEquals("", callisto.getMdpSha1());
+		assertEquals("delasalle.sio.eleves@gmail.com", callisto.getAdrMail());
+		assertEquals("22.33.44.55.66", callisto.getNumTel());
+		assertEquals(1, callisto.getNiveau());
+		assertEquals("2018-01-19 20:11:24", Outils.formaterDateHeureUS(callisto.getDateCreation()));
+		assertEquals(2, callisto.getNbTraces());
+		assertEquals("2018-01-19 13:08:48", Outils.formaterDateHeureUS(callisto.getDateDerniereTrace()));
+		Utilisateur galileo = lesUtilisateurs.get(1);
+		assertEquals("galileo", galileo.getPseudo());
+		assertEquals(0, galileo.getNbTraces());
+		assertNull(galileo.getDateDerniereTrace());
+	}
+	
+	@Test
+	public void testGetLesUtilisateursQueJautorise() {
+		api.quand("GetLesUtilisateursQueJautorise", "pseudo=europa", "mdpSha1=" + Outils.sha1("mdputilisateurrrrrr"))
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("GetLesUtilisateursQueJautorise", "pseudo=europa", "mdpSha1=" + Outils.sha1("mdputilisateur"))
+			.repond("2 autorisation(s) accordée(s) par europa.", DEUX_UTILISATEURS);
+		
+		ArrayList<Utilisateur> lesUtilisateurs = new ArrayList<Utilisateur>();
+		String msg = PasserelleServicesWebXMLCorentin.getLesUtilisateursQueJautorise("europa", Outils.sha1("mdputilisateurrrrrr"), lesUtilisateurs);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		assertEquals(0, lesUtilisateurs.size());
+		
+		msg = PasserelleServicesWebXMLCorentin.getLesUtilisateursQueJautorise("europa", Outils.sha1("mdputilisateur"), lesUtilisateurs);
+		assertEquals("2 autorisation(s) accordée(s) par europa.", msg);
+		verifierDeuxUtilisateurs(lesUtilisateurs);
+	}
+	
+	@Test
+	public void testGetLesUtilisateursQuiMautorisent() {
+		api.quand("GetLesUtilisateursQuiMautorisent", "pseudo=europa", "mdpSha1=" + Outils.sha1("mdputilisateurrrrrr"))
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("GetLesUtilisateursQuiMautorisent", "pseudo=europa", "mdpSha1=" + Outils.sha1("mdputilisateur"))
+			.repond("2 autorisation(s) accordée(s) à europa.", DEUX_UTILISATEURS);
+		
+		ArrayList<Utilisateur> lesUtilisateurs = new ArrayList<Utilisateur>();
+		String msg = PasserelleServicesWebXMLCorentin.getLesUtilisateursQuiMautorisent("europa", Outils.sha1("mdputilisateurrrrrr"), lesUtilisateurs);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		assertEquals(0, lesUtilisateurs.size());
+		
+		msg = PasserelleServicesWebXMLCorentin.getLesUtilisateursQuiMautorisent("europa", Outils.sha1("mdputilisateur"), lesUtilisateurs);
+		assertEquals("2 autorisation(s) accordée(s) à europa.", msg);
+		verifierDeuxUtilisateurs(lesUtilisateurs);
+	}
+	
+	@Test
+	public void testGetLesParcoursDunUtilisateur() {
+		api.quand("GetLesParcoursDunUtilisateur", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateurrrrrr"), "pseudoConsulte=callisto")
+			.repond("Erreur : authentification incorrecte.");
+		api.quand("GetLesParcoursDunUtilisateur", "pseudo=europa", "mdp=" + Outils.sha1("mdputilisateur"), "pseudoConsulte=callisto")
+			.repond("2 trace(s) pour l'utilisateur callisto", "<lesTraces>"
+				+ "<trace><id>2</id><dateHeureDebut>2018-01-19 13:08:48</dateHeureDebut><terminee>1</terminee>"
+				+ "<dateHeureFin>2018-01-19 13:11:48</dateHeureFin><distance>1.2</distance><idUtilisateur>2</idUtilisateur></trace>"
+				+ "<trace><id>1</id><dateHeureDebut>2018-01-19 13:08:48</dateHeureDebut><terminee>0</terminee>"
+				+ "<distance>0.5</distance><idUtilisateur>2</idUtilisateur></trace>"
+				+ "</lesTraces>");
+		
+		ArrayList<Trace> lesTraces = new ArrayList<Trace>();
+		String msg = PasserelleServicesWebXMLCorentin.getLesParcoursDunUtilisateur("europa", Outils.sha1("mdputilisateurrrrrr"), "callisto", lesTraces);
+		assertEquals("Erreur : authentification incorrecte.", msg);
+		assertEquals(0, lesTraces.size());
+		
+		msg = PasserelleServicesWebXMLCorentin.getLesParcoursDunUtilisateur("europa", Outils.sha1("mdputilisateur"), "callisto", lesTraces);
+		assertEquals("2 trace(s) pour l'utilisateur callisto", msg);
+		assertEquals(2, lesTraces.size());
+		Trace laTrace = lesTraces.get(0);
+		assertEquals(2, laTrace.getId());
+		assertEquals("2018-01-19 13:08:48", Outils.formaterDateHeureUS(laTrace.getDateHeureDebut()));
+		assertEquals(true, laTrace.getTerminee());
+		assertEquals("2018-01-19 13:11:48", Outils.formaterDateHeureUS(laTrace.getDateHeureFin()));
+		assertEquals(2, laTrace.getIdUtilisateur());
+		laTrace = lesTraces.get(1);
+		assertEquals(1, laTrace.getId());
+		assertEquals(false, laTrace.getTerminee());
+		assertNull(laTrace.getDateHeureFin());
+	}
+	
 	// paramètres propres à un appel + paramètres communs à plusieurs appels
 	private static String[] avec(String[] communs, String... autres) {
 		String[] tous = new String[communs.length + autres.length];
