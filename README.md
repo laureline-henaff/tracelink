@@ -163,7 +163,7 @@ Ce sont des classes avec un `main()`, à exécuter directement :
 
 ## Prérequis
 
-- JDK 19 ou plus
+- JDK 20 ou plus
 - JUnit 4 et Hamcrest Core 1.3 (pour les tests unitaires)
 - Une instance de l'API TraceGPS (pour utiliser les services web et pour les tests visuels ; inutile pour les tests unitaires)
 
