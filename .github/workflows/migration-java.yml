@@ -15,9 +15,10 @@ name: Migration Java
 # - Compilation ou tests en échec : la PR reste ouverte en brouillon, avec
 #   l'extrait du journal, pour finir la migration à la main. En attendant, les
 #   correctifs de la version actuelle restent proposés.
-# - Tant que la branche migration/java-<version> existe, rien n'est relancé pour
-#   cette version. Pour refaire une migration, supprimer la branche puis relancer
-#   le workflow.
+# - Tant que la branche migration/java-<version> a une pull request (ouverte ou
+#   fermée), rien n'est relancé pour cette version. Pour refaire une migration,
+#   supprimer la branche puis relancer le workflow. Une branche restée sans pull
+#   request (exécution interrompue) est supprimée et la migration recommence.
 #
 # Pas de recette OpenRewrite UpgradeToJavaN : tracelink sert aussi à des applications
 # Android, et ces recettes introduisent des API récentes du JDK (List.getFirst(),
@@ -78,6 +79,8 @@ jobs:
 
       - name: Recherche de la prochaine version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Version majeure du projet : .java-version, sinon « JDK N ou plus » du README.
           # Fonction réutilisée après la migration pour vérifier la nouvelle version.
@@ -116,12 +119,23 @@ jobs:
           majeures=$(telecharger "$api/info/available_releases" | jq -r ".${champ}[]" | sort -n)
           echo "Java installé : $actuelle. Versions majeures Temurin suivies : $(echo $majeures)."
 
+          # Vrai si la branche existe et a une pull request. Une branche sans pull
+          # request vient d'une exécution interrompue : elle est supprimée.
+          en_attente() {
+            git ls-remote --exit-code --heads origin "$1" > /dev/null || return 1
+            prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&head=${GITHUB_REPOSITORY%%/*}:$1" --jq length)
+            [ "$prs" != 0 ] && return 0
+            echo "La branche $1 n'a pas de pull request : suppression, puis nouvel essai."
+            git push origin --delete "$1"
+            return 1
+          }
+
           # 1. Version majeure suivante, sauf si sa migration attend déjà une relecture.
           type="" cible=""
           suivante=$(echo "$majeures" | awk -v m="$majeure" '$1 > m' | head -n 1)
           if [ -n "$suivante" ]; then
             branche="migration/java-$suivante"
-            if git ls-remote --exit-code --heads origin "$branche" > /dev/null; then
+            if en_attente "$branche"; then
               echo "La branche $branche existe déjà : migration vers Java $suivante en attente de relecture."
             else
               type=majeure
@@ -139,7 +153,7 @@ jobs:
             if [ -n "$dernier" ] && [ "$dernier" != "$complete" ] \
                 && [ "$(printf '%s\n%s\n' "$complete" "$dernier" | sort -V | tail -n 1)" = "$dernier" ]; then
               branche="migration/java-$dernier"
-              if git ls-remote --exit-code --heads origin "$branche" > /dev/null; then
+              if en_attente "$branche"; then
                 echo "La branche $branche existe déjà : correctif en attente de relecture."
               else
                 type=mineure
@@ -210,11 +224,20 @@ jobs:
           classes="$RUNNER_TEMP/classes"
           rm -rf "$classes"
           mkdir -p "$lib" "$classes"
-          telecharger() { curl -fsSL --proto '=https' --retry 5 --retry-all-errors "$@"; }
-          telecharger -o "$lib/junit.jar" "https://repo.maven.apache.org/maven2/junit/junit/$JUNIT/junit-$JUNIT.jar"
-          telecharger -o "$lib/hamcrest-core.jar" "https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-core/$HAMCREST/hamcrest-core-$HAMCREST.jar"
+          # JUnit et Hamcrest depuis Maven Central, sinon depuis le miroir de Google
+          # (Maven Central répond parfois 429 quand les migrations s'enchaînent).
+          telecharger() {
+            for depot in https://repo.maven.apache.org/maven2 \
+                https://maven-central.storage-download.googleapis.com/maven2; do
+              curl -fsSL --proto '=https' --retry 4 --retry-all-errors -o "$1" "$depot/$2" && return 0
+              echo "Échec du téléchargement de $2 depuis $depot."
+            done
+            return 1
+          }
 
           {
+            telecharger "$lib/junit.jar" "junit/junit/$JUNIT/junit-$JUNIT.jar"
+            telecharger "$lib/hamcrest-core.jar" "org/hamcrest/hamcrest-core/$HAMCREST/hamcrest-core-$HAMCREST.jar"
             echo "> javac --release $MAJEURE_CIBLE"
             find "$SOURCES" -name '*.java' > "$RUNNER_TEMP/sources.txt"
             javac --release "$MAJEURE_CIBLE" -encoding UTF-8 -Xlint:deprecation,removal \
@@ -264,7 +287,7 @@ jobs:
               echo '<details><summary>Fin du journal</summary>'
               echo
               echo '```'
-              tail -n 80 "$RUNNER_TEMP/verif.log"
+              tail -n 80 "$RUNNER_TEMP/verif.log" || echo "(pas de journal)"
               echo '```'
               echo
               echo '</details>'
