@@ -166,3 +166,12 @@ Ce sont des classes avec un `main()`, à exécuter directement :
 - JDK 8 ou plus
 - JUnit 4 et Hamcrest Core 1.3 (pour les tests unitaires)
 - Une instance de l'API TraceGPS (pour utiliser les services web et pour les tests visuels ; inutile pour les tests unitaires)
+
+## Mises à jour de Java
+
+Le workflow `.github/workflows/migration-java.yml` vérifie chaque lundi si une nouvelle version de Java (JDK Eclipse Temurin) est sortie :
+
+- **version majeure** : une version à la fois, avec mise à jour de `.java-version` et de la mention « JDK N ou plus » de ce README ;
+- **correctif** : mise à jour de `.java-version`.
+
+Le bot ne réécrit pas le code (pas de recettes OpenRewrite) : la bibliothèque doit rester utilisable sous Android, qui n'a pas les API récentes du JDK. Il compile le projet avec `javac --release N` et lance tous les tests unitaires. Si tout passe, il fusionne sa pull request et cherche aussitôt la version suivante ; sinon, il laisse la pull request en brouillon. Il peut aussi être lancé à la main depuis l'onglet **Actions**.
